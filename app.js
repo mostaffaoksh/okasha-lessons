@@ -538,19 +538,22 @@ function initTeacher(){
     draw();
   };
 
+  let lastCharged = -1;
   setInterval(() => {
-    if(STATE.session && STATE.session.active){
-      const info = syncSession();
-      const t = $('#session-timer');
-      if(t) t.textContent = mmss(Date.now() - STATE.session.startedAt);
-      if(info && !STATE.session.active){
-        $('#session-note').textContent = 'رصيد الطالب خلص — الحصة وقفت.';
-        draw();
-      } else if(info){
-        const st = info.student;
-        const sum = $('#session-summary');
-        if(sum) sum.innerHTML = `اتحسب ${arNum(info.charged)} دقيقة — باقي ${arNum(Math.floor(st.balance / RATE))} دقيقة.<br><a href="https://meet.jit.si/okasha-live-${st.code}" target="_blank" rel="noopener">افتح غرفة الحصة</a>`;
-      }
+    if(!(STATE.session && STATE.session.active)) return;
+    const info = syncSession();
+    const t = $('#session-timer');
+    if(t) t.textContent = mmss(Date.now() - STATE.session.startedAt);
+    if(!STATE.session.active){
+      $('#session-note').textContent = 'رصيد الطالب خلص — الحصة وقفت.';
+      draw();
+      return;
+    }
+    if(info && info.charged !== lastCharged){
+      lastCharged = info.charged;
+      draw();
+      const sum = $('#session-summary');
+      if(sum) sum.innerHTML = `اتحسب ${arNum(info.charged)} دقيقة — باقي ${arNum(Math.floor(info.student.balance / RATE))} دقيقة.<br><a href="https://meet.jit.si/okasha-live-${info.student.code}" target="_blank" rel="noopener">افتح غرفة الحصة</a>`;
     }
   }, 1000);
 }
