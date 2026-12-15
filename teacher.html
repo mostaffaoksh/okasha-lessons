@@ -36,8 +36,10 @@
       <p class="muted">من هنا بتعمل كودات الطلبة، وتشوف رصيد كل طالب ودقايقه، وتبدأ الحصة.</p>
     </div>
 
-    <div class="hint" style="background:#fff6e6;border:1px solid #f3dcb4;border-radius:14px;padding:14px 16px;margin-bottom:24px;color:#8a5a06;font-size:.92rem">
-      <b>نسخة معاينة:</b> البيانات محفوظة على الجهاز اللي فاتح منه بس، والباسورد تجريبي. النسخة الحقيقية محتاجة سيرفر وقاعدة بيانات.
+    <div class="demo-warn">
+      <b>⚠️ دي نسخة تجريبية — بيانات وهمية بس.</b>
+      <div>ممنوع تدخل هنا بيانات طلبة حقيقيين: مفيش أسماء حقيقية، ولا أرقام قومية، ولا أرقام تليفونات، ولا أسماء مدارس. الأسماء اللي في الجدول أمثلة (أدهم، مها، سارة) ومش طلبة فعليين.</div>
+      <div>الباسورد <b>OKASHA</b> معلن وتجريبي، ومش حماية. أي استخدام حقيقي (طلبة وفلوس) لازم يبقى على سيرفر بيتحقق من الصلاحيات، مش على الصفحة دي.</div>
     </div>
 
     <div id="teacher-login" class="login-card" style="margin:0 auto">
@@ -66,9 +68,9 @@
         <div>
           <div class="card">
             <h2>كودات الطلبة</h2>
-            <p class="small muted">كل طالب ليه كود بيدخل بيه من غير إيميل. الكود بيتنسخ ويتابعت لوحده.</p>
+            <p class="small muted">كل طالب ليه كود بيدخل بيه من غير إيميل. الكود بيتنسخ ويتابعت لوحده — استخدم اسم مستعار هنا، مش الاسم الحقيقي.</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-              <input type="text" id="new-name" placeholder="اسم الطالب" style="min-width:180px;text-align:right;letter-spacing:0">
+              <input type="text" id="new-name" placeholder="اسم مستعار (مش الاسم الحقيقي)" style="min-width:180px;text-align:right;letter-spacing:0">
               <button class="btn btn-primary btn-sm" id="add-student">+ ضيف طالب</button>
             </div>
             <div style="overflow-x:auto">
