@@ -9,12 +9,19 @@ function egp(n){ return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 
 function arNum(x){ return String(x).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]); }
 
 function loadState(){
-  let s = { code:null, done:[], wallet:{ balance:54, teacher:0, minutes:0, log:[] } };
+  let s = { code:null, studentId:null, teacherLogged:false, session:null, done:[],
+            students:[
+              { id:'s1', name:'أدهم', code:'OK-1A', balance:54, minutes:0, active:true },
+              { id:'s2', name:'مها', code:'OK-2B', balance:30, minutes:0, active:true },
+              { id:'s3', name:'سارة', code:'OK-3A', balance:0, minutes:0, active:true }
+            ],
+            wallet:{ balance:54, teacher:0, minutes:0, log:[] } };
   try{
     const raw = localStorage.getItem(STATE_KEY);
     if(raw){ s = Object.assign(s, JSON.parse(raw)); }
   }catch(e){}
   if(!s.wallet) s.wallet = { balance:54, teacher:0, minutes:0, log:[] };
+  if(!s.students) s.students = [];
   return s;
 }
 function saveState(s){
@@ -252,7 +259,14 @@ function initLogin(){
     e.preventDefault();
     const code = ($('#code').value || '').trim().toUpperCase();
     const msg = $('#login-msg');
-    if(CODES[code]){
+    const st = (STATE.students || []).find(x => x.code === code);
+    if(st && !st.active){
+      msg.textContent = 'الكود ده موقوف — كلّم المستر.';
+      msg.classList.add('err');
+      return;
+    }
+    if(st){ STATE.studentId = st.id; }
+    if(CODES[code] || st){
       STATE.code = code; saveState(STATE);
       msg.textContent = 'تمام — الكود اشتغل، جاري التحويل…';
       setTimeout(() => location.href = 'lessons.html', 600);
@@ -270,74 +284,275 @@ function initLogin(){
 /* ===== المحفظة والحساب بالدقيقة ===== */
 let timer = null, seconds = 0;
 
+function currentStudent(){
+  return (STATE.students || []).find(s => s.id === STATE.studentId) || null;
+}
+function walletView(){
+  const st = currentStudent();
+  if(st) return {
+    get balance(){ return st.balance; },
+    set balance(v){ st.balance = v; },
+    get minutes(){ return st.minutes; },
+    set minutes(v){ st.minutes = v; }
+  };
+  return {
+    get balance(){ return STATE.wallet.balance; },
+    set balance(v){ STATE.wallet.balance = v; },
+    get minutes(){ return STATE.wallet.minutes; },
+    set minutes(v){ STATE.wallet.minutes = v; }
+  };
+}
+function pad2(n){ return String(n).padStart(2, '0'); }
+function nowTime(){ return new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }); }
+function mmss(ms){ const t = Math.max(0, Math.floor(ms / 1000)); return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); }
+
+/* الحصة بتبدأ من المستر، والوقت بيتحسب من لحظة البدء على رصيد الطالب */
+function syncSession(){
+  const s = STATE.session;
+  if(!s || !s.active) return null;
+  const st = (STATE.students || []).find(x => x.id === s.studentId);
+  if(!st){ s.active = false; return null; }
+
+  const elapsedMin = Math.floor((Date.now() - s.startedAt) / 60000);
+  const due = elapsedMin - (s.charged || 0);
+  if(due > 0){
+    for(let i = 0; i < due; i++){
+      if(st.balance >= RATE){
+        st.balance -= RATE;
+        st.minutes += 1;
+        STATE.wallet.teacher += RATE;
+        STATE.wallet.minutes += 1;
+        s.charged = (s.charged || 0) + 1;
+      } else {
+        s.active = false;
+        s.endedAt = Date.now();
+        STATE.wallet.log.unshift({ time: nowTime(), text: 'الحصة وقفت — رصيد ' + st.name + ' خلص' });
+        break;
+      }
+    }
+    saveState(STATE);
+  }
+  return { student: st, session: s, elapsedMin: elapsedMin, charged: s.charged || 0 };
+}
+
 function initWallet(){
   const box = $('#wallet');
   if(!box) return;
 
   function draw(){
-    const w = STATE.wallet;
-    const minsLeft = Math.floor(w.balance / RATE);
-    $('#student-balance').textContent = egp(w.balance);
-    $('#student-mins').textContent = arNum(minsLeft) + ' دقيقة متبقية';
-    $('#teacher-balance').textContent = egp(w.teacher);
-    $('#teacher-mins').textContent = arNum(w.minutes) + ' دقيقة محسوبة';
+    const view = walletView();
+    const st = currentStudent();
+    $('#student-balance').textContent = egp(view.balance);
+    $('#student-mins').textContent = arNum(Math.floor(view.balance / RATE)) + ' دقيقة متبقية';
     $('#rate').textContent = egp(RATE);
 
-    const log = $('#log');
-    log.innerHTML = w.log.length
-      ? w.log.slice(0, 8).map(l => `<li><span>${l.time}</span><b>${l.text}</b></li>`).join('')
-      : '<li><span>—</span><b class="muted">مفيش عمليات لسه</b></li>';
-  }
+    const who = $('#wallet-who');
+    if(who) who.textContent = st ? ('محفظة ' + st.name + ' — ' + st.code) : 'محفظة تجريبية (مفيش طالب داخل)';
 
-  function tick(){
-    seconds++;
-    const w = STATE.wallet;
-    const elapsed = Math.floor(seconds / 60);
-    $('#timer').textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
-    if(seconds % 60 === 0){
-      if(w.balance >= RATE){
-        w.balance -= RATE; w.teacher += RATE; w.minutes += 1;
-        w.log.unshift({ time: new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }), text: 'دقيقة حصة — ' + egp(RATE) });
-        STATE.wallet = w; saveState(STATE); draw();
+    const log = $('#log');
+    if(log) log.innerHTML = STATE.wallet.log.length
+      ? STATE.wallet.log.slice(0, 8).map(l => `<li><span>${l.time}</span><b>${l.text}</b></li>`).join('')
+      : '<li><span>—</span><b class="muted">مفيش عمليات لسه</b></li>';
+
+    const panel = $('#session-panel');
+    if(panel){
+      const live = STATE.session && STATE.session.active && st && STATE.session.studentId === st.id;
+      if(live){
+        const info = syncSession();
+        panel.innerHTML = `
+          <div class="live-on">
+            <div class="live-dot"></div>
+            <div>
+              <b>حصة شغالة مع المستر مصطفى عكاشة</b>
+              <div class="small">الوقت بيتحسب من لحظة بدء المستر — بيتخصم من رصيدك بالدقيقة.</div>
+            </div>
+          </div>
+          <div class="live-row">
+            <div class="timer-box" id="live-timer">${mmss(Date.now() - STATE.session.startedAt)}</div>
+            <a class="btn btn-primary" href="https://meet.jit.si/okasha-live-${st.code}" target="_blank" rel="noopener">انضمام للحصة</a>
+          </div>
+          <p class="small muted" style="margin:10px 0 0">لو الغرفة مفتحتش، المستر يفتحها الأول. باقي لك ${arNum(Math.floor(st.balance / RATE))} دقيقة.</p>`;
       } else {
-        stopSession('الرصيد خلص — اشحن المحفظة عشان تكمل.');
+        panel.innerHTML = `
+          <div class="live-off">
+            <b>مفيش حصة شغالة دلوقتي</b>
+            <div class="small muted">المستر هو اللي بيبدأ الحصة، وأول ما تبدأ هتلاقي هنا زرار «انضمام للحصة».</div>
+          </div>`;
       }
     }
   }
 
-  function startSession(){
-    if(timer) return;
-    if(STATE.wallet.balance < RATE){
-      $('#session-note-2').textContent = 'الرصيد مش كفاية لدقيقة واحدة.';
-      return;
+  function loop(){
+    const st = currentStudent();
+    const live = STATE.session && STATE.session.active && st && STATE.session.studentId === st.id;
+    if(live){
+      const info = syncSession();
+      const t = $('#live-timer');
+      if(t) t.textContent = mmss(Date.now() - STATE.session.startedAt);
+      if(info && !STATE.session.active){ draw(); }
+      else if(info && info.charged !== (loop.last || 0)){ loop.last = info.charged; draw(); }
     }
-    seconds = 0;
-    $('#session-note-2').textContent = 'الحصة شغالة — كل دقيقة بتتحسب على الطالب وعلى رصيد المعلم.';
-    $('#start').disabled = true; $('#stop').disabled = false;
-    timer = setInterval(tick, 1000);
   }
-  function stopSession(note){
-    if(timer){ clearInterval(timer); timer = null; }
-    $('#start').disabled = false; $('#stop').disabled = true;
-    if(note) $('#session-note-2').textContent = note;
-    else $('#session-note-2').textContent = 'الحصة وقفت. الدقايق الكاملة بس هي اللي اتحسبت.';
-  }
+  setInterval(loop, 1000);
 
-  $('#start').onclick = startSession;
-  $('#stop').onclick = () => stopSession();
-
-  /* شحن تجريبي */
   $all('[data-topup]').forEach(b => {
     b.onclick = () => {
       const amount = +b.dataset.topup;
-      STATE.wallet.balance += amount;
-      STATE.wallet.log.unshift({ time: new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }), text: 'شحن تجريبي +' + egp(amount) });
+      walletView().balance = walletView().balance + amount;
+      STATE.wallet.log.unshift({ time: nowTime(), text: 'شحن تجريبي +' + egp(amount) });
       saveState(STATE); draw();
-      $('#topup-note').textContent = 'الشحن هنا تجريبي للعرض — مفيش أي مبلغ حقيقي اتدفع.';
+      const n = $('#topup-note');
+      if(n) n.textContent = 'الشحن هنا تجريبي للعرض — مفيش أي مبلغ حقيقي اتدفع.';
     };
   });
 
   draw();
+}
+
+/* ===== لوحة المستر ===== */
+const TEACHER_PASS = 'OKASHA';
+
+function initTeacher(){
+  const app = $('#teacher-app');
+  if(!app) return;
+  const loginBox = $('#teacher-login');
+  const msg = $('#student-msg');
+
+  function show(){
+    loginBox.style.display = 'none';
+    app.style.display = 'block';
+    draw();
+  }
+
+  if(STATE.teacherLogged) show();
+
+  $('#teacher-form').onsubmit = (e) => {
+    e.preventDefault();
+    const v = ($('#teacher-pass').value || '').trim().toUpperCase();
+    const m = $('#teacher-msg');
+    if(v === TEACHER_PASS){ STATE.teacherLogged = true; saveState(STATE); show(); }
+    else { m.textContent = 'الباسورد مش صح.'; m.classList.add('err'); }
+  };
+
+  function genCode(){
+    let c;
+    do { c = 'OK-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+    while ((STATE.students || []).some(s => s.code === c));
+    return c;
+  }
+
+  function draw(){
+    const sts = STATE.students || [];
+    $('#stat-students').textContent = arNum(sts.length);
+    $('#stat-minutes').textContent = arNum(STATE.wallet.minutes);
+    $('#stat-balance').textContent = egp(STATE.wallet.teacher);
+    $('#stat-lessons').textContent = arNum(LESSONS.length);
+
+    $('#students-table').innerHTML = `
+      <thead><tr><th>الطالب</th><th>الكود</th><th>الرصيد</th><th>الدقايق</th><th>الحالة</th><th></th></tr></thead>
+      <tbody>${sts.map(s => `<tr>
+        <td>${s.name}</td>
+        <td><code>${s.code}</code></td>
+        <td>${egp(s.balance)}</td>
+        <td>${arNum(s.minutes)}</td>
+        <td>${s.active ? 'نشط' : 'موقوف'}</td>
+        <td class="row-actions">
+          <button class="mini" data-topup-student="${s.id}">+٣٠</button>
+          <button class="mini" data-copy="${s.code}">نسخ</button>
+          <button class="mini" data-toggle="${s.id}">${s.active ? 'إيقاف' : 'تشغيل'}</button>
+        </td></tr>`).join('')}</tbody>`;
+
+    const sel = $('#session-student');
+    if(sel){
+      const cur = sel.value;
+      sel.innerHTML = sts.map(s => `<option value="${s.id}">${s.name} — ${s.code}</option>`).join('');
+      if(cur) sel.value = cur;
+    }
+
+    const tl = $('#teacher-log');
+    if(tl) tl.innerHTML = STATE.wallet.log.length
+      ? STATE.wallet.log.slice(0, 10).map(l => `<li><span>${l.time}</span><b>${l.text}</b></li>`).join('')
+      : '<li><span>—</span><b class="muted">مفيش عمليات لسه</b></li>';
+
+    drawLive();
+  }
+
+  function drawLive(){
+    const s = STATE.session;
+    const startBtn = $('#session-start'), stopBtn = $('#session-stop');
+    if(!startBtn) return;
+    if(s && s.active){
+      const st = (STATE.students || []).find(x => x.id === s.studentId);
+      startBtn.disabled = true; stopBtn.disabled = false;
+      $('#session-note').textContent = 'الحصة شغالة مع ' + (st ? st.name : '') + ' — الوقت بيتحسب على رصيده من لحظة البدء.';
+      const room = st ? `https://meet.jit.si/okasha-live-${st.code}` : '';
+      $('#session-summary').innerHTML = st
+        ? `غرفة الحصة: <a href="${room}" target="_blank" rel="noopener">افتح الغرفة</a><br>ابعت للطالب: كوده <b>${st.code}</b> — هيلاقي زرار «انضمام للحصة» في صفحة المحفظة.`
+        : '';
+    } else {
+      startBtn.disabled = false; stopBtn.disabled = true;
+      if(!$('#session-note').textContent) $('#session-note').textContent = 'اختار طالب واضغط «ابدأ الحصة». العداد بيبدأ من لحظتها.';
+    }
+  }
+
+  $('#add-student').onclick = () => {
+    const name = ($('#new-name').value || '').trim();
+    msg.classList.remove('err');
+    if(!name){ msg.textContent = 'اكتب اسم الطالب الأول.'; msg.classList.add('err'); return; }
+    const code = genCode();
+    STATE.students.push({ id:'s' + Date.now(), name:name, code:code, balance:0, minutes:0, active:true });
+    saveState(STATE);
+    $('#new-name').value = '';
+    msg.textContent = 'تم — كود ' + name + ': ' + code;
+    draw();
+  };
+
+  $('#students-table').onclick = (e) => {
+    const t = e.target;
+    if(t.dataset.topupStudent){
+      const s = STATE.students.find(x => x.id === t.dataset.topupStudent);
+      if(s){ s.balance += 30; saveState(STATE); msg.classList.remove('err'); msg.textContent = 'شحن ٣٠ ج.م لـ ' + s.name; draw(); }
+    } else if(t.dataset.toggle){
+      const s = STATE.students.find(x => x.id === t.dataset.toggle);
+      if(s){ s.active = !s.active; saveState(STATE); draw(); }
+    } else if(t.dataset.copy){
+      const c = t.dataset.copy;
+      if(navigator.clipboard){ navigator.clipboard.writeText(c); }
+      msg.classList.remove('err'); msg.textContent = 'الكود: ' + c;
+    }
+  };
+
+  $('#session-start').onclick = () => {
+    const s = STATE.students.find(x => x.id === $('#session-student').value);
+    if(!s){ $('#session-note').textContent = 'مفيش طالب مختار.'; return; }
+    if(!s.active){ $('#session-note').textContent = 'حساب الطالب موقوف.'; return; }
+    if(s.balance < RATE){ $('#session-note').textContent = 'رصيد ' + s.name + ' مش كفاية لدقيقة.'; return; }
+    STATE.session = { studentId: s.id, startedAt: Date.now(), active: true, charged: 0 };
+    saveState(STATE);
+    draw();
+  };
+
+  $('#session-stop').onclick = () => {
+    if(STATE.session){ syncSession(); STATE.session.active = false; STATE.session.endedAt = Date.now(); saveState(STATE); }
+    $('#session-note').textContent = 'الحصة اتقفلت. الدقايق الكاملة بس هي اللي اتحسبت.';
+    draw();
+  };
+
+  setInterval(() => {
+    if(STATE.session && STATE.session.active){
+      const info = syncSession();
+      const t = $('#session-timer');
+      if(t) t.textContent = mmss(Date.now() - STATE.session.startedAt);
+      if(info && !STATE.session.active){
+        $('#session-note').textContent = 'رصيد الطالب خلص — الحصة وقفت.';
+        draw();
+      } else if(info){
+        const st = info.student;
+        const sum = $('#session-summary');
+        if(sum) sum.innerHTML = `اتحسب ${arNum(info.charged)} دقيقة — باقي ${arNum(Math.floor(st.balance / RATE))} دقيقة.<br><a href="https://meet.jit.si/okasha-live-${st.code}" target="_blank" rel="noopener">افتح غرفة الحصة</a>`;
+      }
+    }
+  }, 1000);
 }
 
 /* ===== تشغيل ===== */
@@ -348,4 +563,5 @@ document.addEventListener('DOMContentLoaded', () => {
   renderLessonPage();
   initLogin();
   initWallet();
+  initTeacher();
 });

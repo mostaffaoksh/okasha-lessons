@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة المستر | مصطفى عكاشة</title>
+<meta name="description" content="لوحة المستر: كودات الطلبة، أرصدتهم ودقايقهم، وبدء الحصص.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">م</span>
+      <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+    </a>
+    <nav class="nav">
+      <a href="lessons.html">الدروس</a>
+      <a href="wallet.html">المحفظة</a>
+      <a href="teacher.html">للمستر</a>
+      <a href="about.html">عن المستر</a>
+      <a href="index.html#how">إزاي بتشتغل</a>
+    </nav>
+    <div class="head-cta"><a class="btn btn-primary btn-sm" href="login.html">ادخل بكودك</a></div>
+  </div>
+</header>
+
+<main id="teacher">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">🧑‍🏫 لوحة المستر</span>
+      <h1>لوحة المستر</h1>
+      <p class="muted">من هنا بتعمل كودات الطلبة، وتشوف رصيد كل طالب ودقايقه، وتبدأ الحصة.</p>
+    </div>
+
+    <div class="hint" style="background:#fff6e6;border:1px solid #f3dcb4;border-radius:14px;padding:14px 16px;margin-bottom:24px;color:#8a5a06;font-size:.92rem">
+      <b>نسخة معاينة:</b> البيانات محفوظة على الجهاز اللي فاتح منه بس، والباسورد تجريبي. النسخة الحقيقية محتاجة سيرفر وقاعدة بيانات.
+    </div>
+
+    <div id="teacher-login" class="login-card" style="margin:0 auto">
+      <div class="brand-mark" style="margin:0 auto 14px;width:56px;height:56px;border-radius:18px;font-size:1.6rem">م</div>
+      <h1 style="font-size:1.3rem">دخول المستر</h1>
+      <p>اكتب باسورد اللوحة عشان تدخل.</p>
+      <form id="teacher-form">
+        <div class="code-form">
+          <input type="text" id="teacher-pass" placeholder="الباسورد" autocomplete="off" aria-label="باسورد المستر">
+          <button class="btn btn-primary" type="submit">دخول</button>
+        </div>
+      </form>
+      <div class="form-msg" id="teacher-msg"></div>
+      <div class="hint">الباسورد التجريبي: <b>OKASHA</b></div>
+    </div>
+
+    <div id="teacher-app" style="display:none">
+      <div class="feature-strip">
+        <div class="feature"><i>👥</i> <span id="stat-students">٠</span> طالب</div>
+        <div class="feature"><i>⏱</i> <span id="stat-minutes">٠</span> دقيقة</div>
+        <div class="feature"><i>💰</i> <span id="stat-balance">٠</span> ج.م رصيد المعلم</div>
+        <div class="feature"><i>📚</i> <span id="stat-lessons">٠</span> درس</div>
+      </div>
+
+      <div class="lesson-layout">
+        <div>
+          <div class="card">
+            <h2>كودات الطلبة</h2>
+            <p class="small muted">كل طالب ليه كود بيدخل بيه من غير إيميل. الكود بيتنسخ ويتابعت لوحده.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <input type="text" id="new-name" placeholder="اسم الطالب" style="min-width:180px;text-align:right;letter-spacing:0">
+              <button class="btn btn-primary btn-sm" id="add-student">+ ضيف طالب</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="tbl" id="students-table"></table>
+            </div>
+            <div class="form-msg small" id="student-msg"></div>
+          </div>
+
+          <div class="card">
+            <h2>كشف عمليات المعلم</h2>
+            <ul class="side-list" id="teacher-log"></ul>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card side-card">
+            <h2>ابدأ حصة</h2>
+            <label class="small muted" for="session-student">الطالب</label>
+            <select id="session-student" class="sel"></select>
+            <div class="timer-box" id="session-timer">00:00</div>
+            <button class="btn btn-primary" id="session-start" style="width:100%">ابدأ الحصة</button>
+            <button class="btn btn-ghost" id="session-stop" style="width:100%;margin-top:10px" disabled>اقفل الحصة</button>
+            <p class="small muted" id="session-note" style="margin-top:12px">اختار طالب واضغط «ابدأ الحصة». كل دقيقة بتتخصم من رصيده وتتسجل في رصيدك.</p>
+            <div id="session-summary" class="small" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <h2>إزاي تسلّم الطالب الكود</h2>
+            <ul class="side-list">
+              <li><span>١</span><b>ضيف الطالب بالاسم</b></li>
+              <li><span>٢</span><b>خد الكود من الجدول</b></li>
+              <li><span>٣</span><b>ابعتهوله واتساب</b></li>
+            </ul>
+            <p class="small muted" style="margin-top:12px">الطالب بيدخل من صفحة «ادخل بكودك» ويكتب الكود، وهيلاقي رصيده ودروسه.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">
+          <span class="brand-mark">م</span>
+          <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+        </div>
+        <div class="copy">© ٢٠٢٦ مصطفى عكاشة — كل الحقوق محفوظة.</div>
+      </div>
+      <div class="foot-links">
+        <a href="lessons.html">الدروس</a>
+        <a href="wallet.html">المحفظة</a>
+        <a href="about.html">عن المستر</a>
+        <a href="contact.html">تواصل</a>
+        <a href="terms.html">الشروط</a>
+        <a href="refund.html">الاسترجاع</a>
+        <a href="privacy.html">الخصوصية</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

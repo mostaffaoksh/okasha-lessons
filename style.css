@@ -330,3 +330,28 @@ input[type=text]:focus{outline:2px solid #bfe3e9;border-color:#bfe3e9}
 .stage-ico{font-size:1.2rem}
 .stage-desc{color:var(--ink-soft);font-size:.88rem}
 .chip-label{font-size:.8rem;font-weight:800;color:#7d93a0;align-self:center;margin-inline-start:8px}
+
+/* ===== الحصة اللايف ===== */
+.live-on{display:flex;align-items:center;gap:12px;background:#e9f8f2;border:1px solid #a9dfc9;border-radius:14px;padding:14px 16px}
+.live-on b{color:#0a6b52}
+.live-dot{width:12px;height:12px;border-radius:50%;background:#12b886;box-shadow:0 0 0 6px rgba(18,184,134,.15);flex:0 0 auto}
+.live-row{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.live-row .timer-box{margin:0;flex:0 0 auto;min-width:150px}
+.live-off{background:#f8fbfc;border:1px dashed #cfe4ea;border-radius:14px;padding:16px}
+.teacher-card{display:flex;align-items:center;gap:12px;margin-top:8px}
+.avatar-sm{width:46px;height:46px;border-radius:14px;background:linear-gradient(150deg,var(--brand),var(--brand-dark));color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.2rem;flex:0 0 auto}
+/* ===== لوحة المستر ===== */
+.tbl{width:100%;border-collapse:collapse;font-size:.93rem}
+.tbl th,.tbl td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{color:var(--ink-soft);font-size:.82rem;font-weight:800}
+.tbl code{background:#f1f7f9;padding:3px 8px;border-radius:8px;font-size:.85rem}
+.row-actions{display:flex;gap:6px}
+.mini{font-family:inherit;font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.mini:hover{border-color:#bcdde4;color:var(--brand)}
+.sel{width:100%;font-family:inherit;font-size:.95rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fbfdfe;margin:6px 0 14px;color:var(--ink)}
+.timer-box{font-variant-numeric:tabular-nums;font-size:1.9rem;font-weight:800;letter-spacing:1px;background:#0f2f3f;color:#dff0f3;padding:10px 18px;border-radius:14px;text-align:center;margin-bottom:14px}
+.policy h2{font-size:1.15rem;margin-top:26px}
+.policy h2:first-child{margin-top:0}
+.policy p,.policy li{color:var(--ink-soft)}
+.policy ul,.policy ol{padding-inline-start:22px;display:flex;flex-direction:column;gap:8px;margin:0 0 1em}
+.policy b{color:var(--ink)}

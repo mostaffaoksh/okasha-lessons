@@ -47,12 +47,7 @@
             <div class="muted small" id="student-mins"></div>
           </div>
 
-          <div style="display:flex;align-items:center;gap:16px;margin:18px 0;flex-wrap:wrap">
-            <div style="font-variant-numeric:tabular-nums;font-size:2rem;font-weight:800;letter-spacing:1px;background:#0f2f3f;color:#dff0f3;padding:10px 22px;border-radius:14px" id="timer">00:00</div>
-            <button class="btn btn-primary" id="start">ابدأ حصة</button>
-            <button class="btn btn-ghost" id="stop" disabled>اقفل الحصة</button>
-          </div>
-          <p class="small muted" id="session-note-2">اضغط «ابدأ حصة» عشان تشوف الحساب بالدقيقة شغال.</p>
+          <div id="session-panel"></div>
 
           <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
             <b class="small">شحن الرصيد (تجريبي)</b>
@@ -73,28 +68,20 @@
 
       <aside>
         <div class="card">
-          <h2>رصيد المعلم</h2>
-          <div style="font-size:2rem;font-weight:800;color:var(--brand)" id="teacher-balance">—</div>
-          <div class="muted small" id="teacher-mins"></div>
-          <ul class="side-list" style="margin-top:16px">
-            <li><span>طريقة الحساب</span><b>بالدقيقة</b></li>
-            <li><span>التحويل</span><b>أسبوعي</b></li>
-            <li><span>الحد الأدنى للتحويل</span><b>يحدده المستر</b></li>
-          </ul>
-          <p class="small muted" style="margin-top:14px">كل دقيقة شرح بتتسجل في رصيد المعلم، ويتحول في نهاية الأسبوع على الحساب اللي يحدده.</p>
-        </div>
-
-        <div class="card">
-          <h2>طرق الدفع</h2>
-          <div class="contact-card">
-            <div class="contact-row"><span class="ci">🟣</span><div><b>تمارا</b><span>تقسيط — قيد الربط</span></div></div>
-            <div class="contact-row"><span class="ci">🔵</span><div><b>تابي</b><span>تقسيط — قيد الربط</span></div></div>
-            <div class="contact-row"><span class="ci">💳</span><div><b>فيزا / ماستركارد</b><span>قيد الربط</span></div></div>
-            <div class="contact-row"><span class="ci">🏪</span><div><b>فوري</b><span>قيد الربط</span></div></div>
-            <div class="contact-row"><span class="ci">📱</span><div><b>فودافون كاش</b><span>قيد الربط</span></div></div>
-            <div class="contact-row"><span class="ci">🏦</span><div><b>إنستاباي</b><span>قيد الربط</span></div></div>
+          <h2>المستر بتاعك</h2>
+          <div class="teacher-card">
+            <div class="avatar-sm">م</div>
+            <div>
+              <b>مصطفى عكاشة</b>
+              <div class="small muted">تأسيس · ابتدائي · إعدادي · ثانوي</div>
+            </div>
           </div>
-          <p class="small muted" style="margin-top:14px">الربط الحقيقي محتاج حساب تاجر لكل مزوّد (سجل تجاري + حساب بنكي + تحقق هوية). بيتفعّل لما تحدد انت عايز أنهي واحد.</p>
+          <ul class="side-list" style="margin-top:16px">
+            <li><span>الحصة بتبدأ من</span><b>المستر</b></li>
+            <li><span>سعر الدقيقة</span><b id="rate">٣ ج.م</b></li>
+            <li><span>العداد</span><b>من لحظة البدء</b></li>
+          </ul>
+          <p class="small muted" style="margin-top:14px">أول ما المستر يبدأ الحصة، هتلاقي هنا زرار «انضمام للحصة» والوقت بيعد على رصيدك.</p>
         </div>
       </aside>
     </div>
@@ -115,6 +102,10 @@
         <a href="lessons.html">الدروس</a>
         <a href="about.html">عن المستر</a>
         <a href="login.html">دخول الطلبة</a>
+        <a href="contact.html">تواصل</a>
+        <a href="terms.html">الشروط</a>
+        <a href="refund.html">الاسترجاع</a>
+        <a href="privacy.html">الخصوصية</a>
       </div>
     </div>
   </div>
