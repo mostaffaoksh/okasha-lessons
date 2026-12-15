@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحفظة والحساب بالدقيقة | مصطفى عكاشة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">م</span>
+      <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+    </a>
+    <nav class="nav">
+      <a href="lessons.html">الدروس</a>
+      <a href="wallet.html">المحفظة</a>
+      <a href="about.html">عن المستر</a>
+      <a href="index.html#how">إزاي بتشتغل</a>
+    </nav>
+    <div class="head-cta"><a class="btn btn-primary btn-sm" href="login.html">ادخل بكودك</a></div>
+  </div>
+</header>
+
+<main id="wallet">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">⏱ الحساب بالدقيقة</span>
+      <h1>المحفظة</h1>
+      <p class="muted">رصيد الطالب بيتخصم بالدقيقة، ورصيد المعلم بيزيد بنفس الدقيقة. سعر الدقيقة: <b id="rate">٣ ج.م</b>.</p>
+    </div>
+
+    <div class="hint" style="background:#fff6e6;border:1px solid #f3dcb4;border-radius:14px;padding:14px 16px;margin-bottom:24px;color:#8a5a06;font-size:.92rem">
+      <b>نسخة معاينة:</b> الأرقام هنا تجريبية ومحفوظة على جهازك بس. مفيش أي دفع حقيقي ومفيش أي محفظة مالية متوصلة لحد الآن.
+    </div>
+
+    <div class="lesson-layout">
+      <div>
+        <div class="card">
+          <h2>محفظة الطالب</h2>
+          <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+            <div style="font-size:2.1rem;font-weight:800;color:var(--brand)" id="student-balance">—</div>
+            <div class="muted small" id="student-mins"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:16px;margin:18px 0;flex-wrap:wrap">
+            <div style="font-variant-numeric:tabular-nums;font-size:2rem;font-weight:800;letter-spacing:1px;background:#0f2f3f;color:#dff0f3;padding:10px 22px;border-radius:14px" id="timer">00:00</div>
+            <button class="btn btn-primary" id="start">ابدأ حصة</button>
+            <button class="btn btn-ghost" id="stop" disabled>اقفل الحصة</button>
+          </div>
+          <p class="small muted" id="session-note-2">اضغط «ابدأ حصة» عشان تشوف الحساب بالدقيقة شغال.</p>
+
+          <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+            <b class="small">شحن الرصيد (تجريبي)</b>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" data-topup="30">+٣٠ ج.م</button>
+              <button class="btn btn-ghost btn-sm" data-topup="60">+٦٠ ج.م</button>
+              <button class="btn btn-ghost btn-sm" data-topup="120">+١٢٠ ج.م</button>
+            </div>
+            <div class="form-msg small" id="topup-note"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>كشف العمليات</h2>
+          <ul class="side-list" id="log"></ul>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h2>رصيد المعلم</h2>
+          <div style="font-size:2rem;font-weight:800;color:var(--brand)" id="teacher-balance">—</div>
+          <div class="muted small" id="teacher-mins"></div>
+          <ul class="side-list" style="margin-top:16px">
+            <li><span>طريقة الحساب</span><b>بالدقيقة</b></li>
+            <li><span>التحويل</span><b>أسبوعي</b></li>
+            <li><span>الحد الأدنى للتحويل</span><b>يحدده المستر</b></li>
+          </ul>
+          <p class="small muted" style="margin-top:14px">كل دقيقة شرح بتتسجل في رصيد المعلم، ويتحول في نهاية الأسبوع على الحساب اللي يحدده.</p>
+        </div>
+
+        <div class="card">
+          <h2>طرق الدفع</h2>
+          <div class="contact-card">
+            <div class="contact-row"><span class="ci">🟣</span><div><b>تمارا</b><span>تقسيط — قيد الربط</span></div></div>
+            <div class="contact-row"><span class="ci">🔵</span><div><b>تابي</b><span>تقسيط — قيد الربط</span></div></div>
+            <div class="contact-row"><span class="ci">💳</span><div><b>فيزا / ماستركارد</b><span>قيد الربط</span></div></div>
+            <div class="contact-row"><span class="ci">🏪</span><div><b>فوري</b><span>قيد الربط</span></div></div>
+            <div class="contact-row"><span class="ci">📱</span><div><b>فودافون كاش</b><span>قيد الربط</span></div></div>
+            <div class="contact-row"><span class="ci">🏦</span><div><b>إنستاباي</b><span>قيد الربط</span></div></div>
+          </div>
+          <p class="small muted" style="margin-top:14px">الربط الحقيقي محتاج حساب تاجر لكل مزوّد (سجل تجاري + حساب بنكي + تحقق هوية). بيتفعّل لما تحدد انت عايز أنهي واحد.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">
+          <span class="brand-mark">م</span>
+          <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+        </div>
+        <div class="copy">© ٢٠٢٦ مصطفى عكاشة — كل الحقوق محفوظة.</div>
+      </div>
+      <div class="foot-links">
+        <a href="lessons.html">الدروس</a>
+        <a href="about.html">عن المستر</a>
+        <a href="login.html">دخول الطلبة</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
