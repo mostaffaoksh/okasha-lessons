@@ -360,3 +360,17 @@ input[type=text]:focus{outline:2px solid #bfe3e9;border-color:#bfe3e9}
 .demo-warn{background:#fdeeee;border:1px solid #f0c0c0;border-left:5px solid #c0392b;border-radius:14px;padding:16px 18px;margin-bottom:24px;color:#7d2b2b;font-size:.93rem;line-height:1.7}
 .demo-warn b{color:#a12222}
 .demo-warn div{margin-top:6px}
+
+/* ===== الحصص: فردي / مجموعة ===== */
+.seg{display:flex;gap:6px;margin:0 0 14px;background:#eef5f8;border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg-btn{flex:1;border:0;background:transparent;font-family:inherit;font-size:.9rem;font-weight:700;color:var(--ink-soft);padding:9px 6px;border-radius:10px;cursor:pointer}
+.seg-btn.active{background:#fff;color:var(--brand);box-shadow:var(--shadow-soft)}
+.chk-list{display:flex;flex-direction:column;gap:8px;max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fbfc;margin-bottom:4px}
+.chk-list label{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+.room-box{background:#f8fbfc;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:6px}
+.room-link{display:block;direction:ltr;unicode-bidi:isolate;font-size:.82rem;color:var(--brand);word-break:break-all;margin:6px 0 10px}
+.room-actions{display:flex;flex-wrap:wrap;gap:8px}
+.room-actions .mini{text-decoration:none;display:inline-block}
+.live-banner{background:var(--accent-soft);border:1px solid #f3d9a8;border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.live-banner b{color:#8a5a12}
+.live-banner .btn{align-self:flex-start}

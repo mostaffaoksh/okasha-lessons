@@ -88,9 +88,21 @@
         <aside>
           <div class="card side-card">
             <h2>ابدأ حصة</h2>
-            <label class="small muted" for="session-student">الطالب</label>
-            <select id="session-student" class="sel"></select>
-            <div class="timer-box" id="session-timer">00:00</div>
+            <div class="seg" id="mode-seg">
+              <button type="button" class="seg-btn active" data-mode="solo">حصة فردية</button>
+              <button type="button" class="seg-btn" data-mode="group">حصة مجموعة</button>
+            </div>
+            <div id="solo-fields">
+              <label class="small muted" for="session-student">الطالب</label>
+              <select id="session-student" class="sel"></select>
+            </div>
+            <div id="group-fields" style="display:none">
+              <label class="small muted" for="session-lesson">الدرس</label>
+              <select id="session-lesson" class="sel"></select>
+              <div class="small muted" style="margin:0 0 6px">الطلبة اللي في المجموعة</div>
+              <div id="group-students" class="chk-list"></div>
+            </div>
+            <div class="timer-box" id="session-timer" style="margin-top:14px">00:00</div>
             <button class="btn btn-primary" id="session-start" style="width:100%">ابدأ الحصة</button>
             <button class="btn btn-ghost" id="session-stop" style="width:100%;margin-top:10px" disabled>اقفل الحصة</button>
             <p class="small muted" id="session-note" style="margin-top:12px">اختار طالب واضغط «ابدأ الحصة». كل دقيقة بتتخصم من رصيده وتتسجل في رصيدك.</p>

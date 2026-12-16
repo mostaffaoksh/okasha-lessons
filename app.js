@@ -177,6 +177,20 @@ function renderLessonPage(){
 
   root.innerHTML = body;
 
+  /* لو في حصة مجموعة شغالة على الدرس ده، الطالب يقدر ينضم من هنا */
+  const gs = STATE.session;
+  if(gs && gs.active && gs.mode === 'group' && gs.lessonId === lesson.id){
+    const side = $('.side-card', root);
+    if(side){
+      const box = document.createElement('div');
+      box.className = 'live-banner';
+      box.innerHTML = `<b>🔴 حصة مجموعة شغالة على الدرس ده</b>
+        <div class="small">المستر فتح غرفة الدرس — تقدر تنضم دلوقتي.</div>
+        <a class="btn btn-accent btn-sm" href="${roomFor(gs)}" target="_blank" rel="noopener">انضم لغرفة الدرس</a>`;
+      side.insertBefore(box, side.firstChild);
+    }
+  }
+
   /* الكويز */
   const quizBox = $('#quiz');
   let answered = 0, correct = 0;
@@ -306,33 +320,63 @@ function pad2(n){ return String(n).padStart(2, '0'); }
 function nowTime(){ return new Date().toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }); }
 function mmss(ms){ const t = Math.max(0, Math.floor(ms / 1000)); return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); }
 
-/* الحصة بتبدأ من المستر، والوقت بيتحسب من لحظة البدء على رصيد الطالب */
+/* الحصص: غرفة للطالب في الحصة الفردية، وغرفة للدرس في حصة المجموعة */
+function sessionStudents(s){
+  if(!s) return [];
+  const sts = STATE.students || [];
+  if(s.mode === 'group') return (s.studentIds || []).map(id => sts.find(x => x.id === id)).filter(Boolean);
+  const st = sts.find(x => x.id === s.studentId);
+  return st ? [st] : [];
+}
+function roomFor(s){
+  if(!s) return '';
+  if(s.mode === 'group') return 'https://meet.jit.si/okasha-lesson-' + s.lessonId;
+  const st = (STATE.students || []).find(x => x.id === s.studentId);
+  return st ? 'https://meet.jit.si/okasha-live-' + st.code : '';
+}
+function sessionLabel(s){
+  if(!s) return '';
+  if(s.mode === 'group'){
+    const l = lessonById(s.lessonId);
+    return 'حصة مجموعة' + (l ? ' — ' + l.title : '');
+  }
+  const st = (STATE.students || []).find(x => x.id === s.studentId);
+  return 'حصة فردية' + (st ? ' — ' + st.name : '');
+}
+
+/* الحصة بتبدأ من المستر، والوقت بيتحسب من لحظة البدء على رصيد كل طالب في الحصة */
 function syncSession(){
   const s = STATE.session;
   if(!s || !s.active) return null;
-  const st = (STATE.students || []).find(x => x.id === s.studentId);
-  if(!st){ s.active = false; return null; }
+  if(!s.mode) s.mode = 'solo';
+  if(!s.chargedBy){ s.chargedBy = {}; if(s.studentId && s.charged) s.chargedBy[s.studentId] = s.charged; }
+  const list = sessionStudents(s);
+  if(!list.length){ s.active = false; return null; }
 
   const elapsedMin = Math.floor((Date.now() - s.startedAt) / 60000);
-  const due = elapsedMin - (s.charged || 0);
-  if(due > 0){
-    for(let i = 0; i < due; i++){
-      if(st.balance >= RATE){
-        st.balance -= RATE;
-        st.minutes += 1;
-        STATE.wallet.teacher += RATE;
-        STATE.wallet.minutes += 1;
-        s.charged = (s.charged || 0) + 1;
-      } else {
-        s.active = false;
-        s.endedAt = Date.now();
-        STATE.wallet.log.unshift({ time: nowTime(), text: 'الحصة وقفت — رصيد ' + st.name + ' خلص' });
-        break;
-      }
+  let changed = false;
+  list.forEach(st => {
+    let due = elapsedMin - (s.chargedBy[st.id] || 0);
+    while(due > 0 && st.balance >= RATE){
+      st.balance -= RATE;
+      st.minutes += 1;
+      STATE.wallet.teacher += RATE;
+      STATE.wallet.minutes += 1;
+      s.chargedBy[st.id] = (s.chargedBy[st.id] || 0) + 1;
+      due--; changed = true;
     }
-    saveState(STATE);
-  }
-  return { student: st, session: s, elapsedMin: elapsedMin, charged: s.charged || 0 };
+    if(st.balance < RATE && !(s.out && s.out[st.id])){
+      s.out = s.out || {};
+      s.out[st.id] = true;
+      changed = true;
+      STATE.wallet.log.unshift({ time: nowTime(), text: 'رصيد ' + st.name + ' خلص — خرج من الحصة' });
+    }
+  });
+  const alive = list.filter(st => st.balance >= RATE);
+  if(!alive.length){ s.active = false; s.endedAt = Date.now(); changed = true; }
+  if(changed) saveState(STATE);
+  const charged = Object.keys(s.chargedBy).reduce((a, k) => a + s.chargedBy[k], 0);
+  return { students: list, session: s, elapsedMin: elapsedMin, charged: charged, active: s.active };
 }
 
 function initWallet(){
@@ -356,20 +400,21 @@ function initWallet(){
 
     const panel = $('#session-panel');
     if(panel){
-      const live = STATE.session && STATE.session.active && st && STATE.session.studentId === st.id;
+      const live = STATE.session && STATE.session.active && st && sessionStudents(STATE.session).some(x => x.id === st.id);
       if(live){
-        const info = syncSession();
+        syncSession();
+        const room = roomFor(STATE.session);
         panel.innerHTML = `
           <div class="live-on">
             <div class="live-dot"></div>
             <div>
-              <b>حصة شغالة مع المستر مصطفى عكاشة</b>
+              <b>${sessionLabel(STATE.session)} شغالة</b>
               <div class="small">الوقت بيتحسب من لحظة بدء المستر — بيتخصم من رصيدك بالدقيقة.</div>
             </div>
           </div>
           <div class="live-row">
             <div class="timer-box" id="live-timer">${mmss(Date.now() - STATE.session.startedAt)}</div>
-            <a class="btn btn-primary" href="https://meet.jit.si/okasha-live-${st.code}" target="_blank" rel="noopener">انضمام للحصة</a>
+            <a class="btn btn-primary" href="${room}" target="_blank" rel="noopener">انضمام للحصة</a>
           </div>
           <p class="small muted" style="margin:10px 0 0">لو الغرفة مفتحتش، المستر يفتحها الأول. باقي لك ${arNum(Math.floor(st.balance / RATE))} دقيقة.</p>`;
       } else {
@@ -384,7 +429,7 @@ function initWallet(){
 
   function loop(){
     const st = currentStudent();
-    const live = STATE.session && STATE.session.active && st && STATE.session.studentId === st.id;
+    const live = STATE.session && STATE.session.active && st && sessionStudents(STATE.session).some(x => x.id === st.id);
     if(live){
       const info = syncSession();
       const t = $('#live-timer');
@@ -417,6 +462,7 @@ function initTeacher(){
   if(!app) return;
   const loginBox = $('#teacher-login');
   const msg = $('#student-msg');
+  var mode = STATE.teacherMode || 'solo';
 
   function show(){
     loginBox.style.display = 'none';
@@ -469,6 +515,20 @@ function initTeacher(){
       if(cur) sel.value = cur;
     }
 
+    const selL = $('#session-lesson');
+    if(selL){
+      const curL = selL.value;
+      selL.innerHTML = LESSONS.map(l => `<option value="${l.id}">${levelById(l.level).short} — ${l.title}</option>`).join('');
+      if(curL) selL.value = curL;
+    }
+    const gbox = $('#group-students');
+    if(gbox){
+      const checked = $all('input', gbox).filter(i => i.checked).map(i => i.value);
+      gbox.innerHTML = sts.length
+        ? sts.map(x => `<label><input type="checkbox" value="${x.id}" ${checked.includes(x.id) ? 'checked' : ''}> ${x.name} — ${x.code}</label>`).join('')
+        : '<span class="small muted">مفيش طلبة لسه.</span>';
+    }
+
     const tl = $('#teacher-log');
     if(tl) tl.innerHTML = STATE.wallet.log.length
       ? STATE.wallet.log.slice(0, 10).map(l => `<li><span>${l.time}</span><b>${l.text}</b></li>`).join('')
@@ -477,23 +537,66 @@ function initTeacher(){
     drawLive();
   }
 
+  function roomBoxHtml(s, chargedTotal){
+    const room = roomFor(s);
+    const share = 'https://wa.me/?text=' + encodeURIComponent('غرفة الحصة: ' + room);
+    const list = sessionStudents(s);
+    const rest = list.map(x => x.name + ': ' + arNum(Math.floor(x.balance / RATE)) + ' دقيقة باقية').join(' · ');
+    return `
+      <div class="room-box">
+        <b>غرفة ${s.mode === 'group' ? 'الدرس (مجموعة)' : 'الطالب (فردي)'}</b>
+        <a class="room-link" href="${room}" target="_blank" rel="noopener">${room.replace('https://','')}</a>
+        <div class="room-actions">
+          <button class="mini" data-copy-room="${room}">انسخ اللينك</button>
+          <a class="mini" href="${share}" target="_blank" rel="noopener">ابعته واتساب</a>
+          <a class="mini" href="${room}" target="_blank" rel="noopener">افتح الغرفة</a>
+        </div>
+      </div>
+      <div class="small muted" style="margin-top:8px">${chargedTotal != null ? 'اتحسب ' + arNum(chargedTotal) + ' دقيقة إجمالي — ' : ''}${rest}</div>`;
+  }
+
   function drawLive(){
     const s = STATE.session;
     const startBtn = $('#session-start'), stopBtn = $('#session-stop');
     if(!startBtn) return;
+    const sum = $('#session-summary');
     if(s && s.active){
-      const st = (STATE.students || []).find(x => x.id === s.studentId);
       startBtn.disabled = true; stopBtn.disabled = false;
-      $('#session-note').textContent = 'الحصة شغالة مع ' + (st ? st.name : '') + ' — الوقت بيتحسب على رصيده من لحظة البدء.';
-      const room = st ? `https://meet.jit.si/okasha-live-${st.code}` : '';
-      $('#session-summary').innerHTML = st
-        ? `غرفة الحصة: <a href="${room}" target="_blank" rel="noopener">افتح الغرفة</a><br>ابعت للطالب: كوده <b>${st.code}</b> — هيلاقي زرار «انضمام للحصة» في صفحة المحفظة.`
-        : '';
+      $('#session-note').textContent = sessionLabel(s) + ' شغالة — العداد بيعد من لحظة البدء على رصيد الطلبة.';
+      if(sum) sum.innerHTML = roomBoxHtml(s);
     } else {
       startBtn.disabled = false; stopBtn.disabled = true;
-      if(!$('#session-note').textContent) $('#session-note').textContent = 'اختار طالب واضغط «ابدأ الحصة». العداد بيبدأ من لحظتها.';
+      if(sum) sum.innerHTML = '';
+      if(!$('#session-note').textContent) setModeNote();
     }
   }
+
+  function setModeNote(){
+    const note = $('#session-note');
+    if(!note || (STATE.session && STATE.session.active)) return;
+    note.textContent = mode === 'solo'
+      ? 'اختار طالب واضغط «ابدأ الحصة». كل دقيقة بتتخصم من رصيده وتتسجل في رصيدك.'
+      : 'اختار الدرس والطلبة اللي في المجموعة، واضغط «ابدأ الحصة». كل طالب في المجموعة بيتحسب بالدقيقة.';
+  }
+  function setMode(m){
+    mode = m; STATE.teacherMode = m; saveState(STATE);
+    $all('#mode-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    const sf = $('#solo-fields'), gf = $('#group-fields');
+    if(sf) sf.style.display = m === 'solo' ? '' : 'none';
+    if(gf) gf.style.display = m === 'group' ? '' : 'none';
+    setModeNote();
+  }
+  $all('#mode-seg .seg-btn').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+  setMode(mode);
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy-room]');
+    if(!b) return;
+    if(navigator.clipboard) navigator.clipboard.writeText(b.dataset.copyRoom);
+    const old = b.textContent;
+    b.textContent = 'اتنسخ ✓';
+    setTimeout(() => { b.textContent = old; }, 1800);
+  });
 
   $('#add-student').onclick = () => {
     const name = ($('#new-name').value || '').trim();
@@ -523,11 +626,21 @@ function initTeacher(){
   };
 
   $('#session-start').onclick = () => {
-    const s = STATE.students.find(x => x.id === $('#session-student').value);
-    if(!s){ $('#session-note').textContent = 'مفيش طالب مختار.'; return; }
-    if(!s.active){ $('#session-note').textContent = 'حساب الطالب موقوف.'; return; }
-    if(s.balance < RATE){ $('#session-note').textContent = 'رصيد ' + s.name + ' مش كفاية لدقيقة.'; return; }
-    STATE.session = { studentId: s.id, startedAt: Date.now(), active: true, charged: 0 };
+    const note = $('#session-note');
+    if(mode === 'group'){
+      const lessonId = $('#session-lesson').value;
+      const ids = $all('#group-students input[type=checkbox]').filter(i => i.checked).map(i => i.value);
+      if(!ids.length){ note.textContent = 'اختار طالب واحد على الأقل للمجموعة.'; return; }
+      const ok = ids.map(id => STATE.students.find(x => x.id === id)).filter(x => x && x.active && x.balance >= RATE);
+      if(!ok.length){ note.textContent = 'مفيش طالب في المجموعة عنده رصيد كفاية لدقيقة.'; return; }
+      STATE.session = { mode:'group', lessonId: lessonId, studentIds: ok.map(x => x.id), startedAt: Date.now(), active: true, chargedBy:{} };
+    } else {
+      const s = STATE.students.find(x => x.id === $('#session-student').value);
+      if(!s){ note.textContent = 'مفيش طالب مختار.'; return; }
+      if(!s.active){ note.textContent = 'حساب الطالب موقوف.'; return; }
+      if(s.balance < RATE){ note.textContent = 'رصيد ' + s.name + ' مش كفاية لدقيقة.'; return; }
+      STATE.session = { mode:'solo', studentId: s.id, startedAt: Date.now(), active: true, chargedBy:{} };
+    }
     saveState(STATE);
     draw();
   };
@@ -553,7 +666,7 @@ function initTeacher(){
       lastCharged = info.charged;
       draw();
       const sum = $('#session-summary');
-      if(sum) sum.innerHTML = `اتحسب ${arNum(info.charged)} دقيقة — باقي ${arNum(Math.floor(info.student.balance / RATE))} دقيقة.<br><a href="https://meet.jit.si/okasha-live-${info.student.code}" target="_blank" rel="noopener">افتح غرفة الحصة</a>`;
+      if(sum) sum.innerHTML = roomBoxHtml(STATE.session, info.charged);
     }
   }, 1000);
 }
