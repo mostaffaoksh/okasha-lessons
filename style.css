@@ -303,6 +303,7 @@ input[type=text]:focus{outline:2px solid #bfe3e9;border-color:#bfe3e9}
 .contact-row .ci{font-size:1.2rem}
 .contact-row b{display:block;font-size:.95rem}
 .contact-row span{color:var(--ink-soft);font-size:.88rem}
+.contact-row a.clink{color:var(--brand);font-weight:700;font-size:.95rem;direction:ltr;unicode-bidi:isolate;display:inline-block;text-decoration:underline;text-underline-offset:3px}
 
 /* ===== Responsive ===== */
 @media (max-width:900px){
