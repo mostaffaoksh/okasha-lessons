@@ -1,6 +1,8 @@
 /* منطق المنصة — بدون أي مكتبات خارجية */
 
-const RATE = 3;           /* سعر الدقيقة بالجنيه — تجريبي */
+const RATE = 6;           /* سعر الدقيقة بالجنيه لطلبة مصر */
+const RATE_SAR = 1;       /* سعر الدقيقة بالريال لطلبة الخليج */
+const HOUR_SAR = 60;      /* سعر الساعة بالريال لطلبة الخليج */
 const STATE_KEY = 'okasha_platform_v1';
 
 function $(sel, root){ return (root || document).querySelector(sel); }
