@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دخول الطلبة | مصطفى عكاشة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">م</span>
+      <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+    </a>
+    <nav class="nav">
+      <a href="lessons.html">الدروس</a>
+      <a href="wallet.html">المحفظة</a>
+      <a href="teacher.html">للمستر</a>
+      <a href="about.html">عن المستر</a>
+      <a href="index.html#how">إزاي بتشتغل</a>
+    </nav>
+    <div class="head-cta"><a class="btn btn-ghost btn-sm" href="lessons.html">كل الدروس</a></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap login-wrap">
+    <div class="login-card">
+      <div class="brand-mark" style="margin:0 auto 14px;width:56px;height:56px;border-radius:18px;font-size:1.6rem">م</div>
+      <h1>دخول الطلبة</h1>
+      <p>اكتب الكود اللي خدته من المستر. مفيش إيميل، مفيش رقم، مفيش بيانات.</p>
+      <form id="login-form">
+        <div class="code-form">
+          <input type="text" id="code" placeholder="مثال: OK-AB12" autocomplete="off" aria-label="كود الطالب">
+          <button class="btn btn-primary" type="submit">دخول</button>
+        </div>
+      </form>
+      <div class="form-msg" id="login-msg"></div>
+      <div id="session-note" class="small muted"></div>
+      <div class="hint">
+        الكود بيجي من المستر — لو مش عندك كود، <a href="contact.html" style="color:var(--brand);font-weight:700">كلّمه من صفحة التواصل</a>.
+      </div>
+      <p class="small muted" style="margin-top:18px">الكود بيفتح الشرح والملاحظات والتدريب ومحفظتك. الدخول بيفضل مفتوح ٣٠ يوم على نفس المتصفح.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">
+          <span class="brand-mark">م</span>
+          <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+        </div>
+        <div class="copy">© ٢٠٢٦ مصطفى عكاشة — كل الحقوق محفوظة.</div>
+      </div>
+      <div class="foot-links">
+        <a href="lessons.html">الدروس</a>
+        <a href="wallet.html">المحفظة</a>
+        <a href="about.html">عن المستر</a>
+        <a href="contact.html">تواصل</a>
+        <a href="terms.html">الشروط</a>
+        <a href="refund.html">الاسترجاع</a>
+        <a href="privacy.html">الخصوصية</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

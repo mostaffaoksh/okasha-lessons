@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحفظة والحساب بالدقيقة | مصطفى عكاشة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">م</span>
+      <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+    </a>
+    <nav class="nav">
+      <a href="lessons.html">الدروس</a>
+      <a href="wallet.html">المحفظة</a>
+      <a href="about.html">عن المستر</a>
+      <a href="index.html#how">إزاي بتشتغل</a>
+    </nav>
+    <div class="head-cta"><a class="btn btn-primary btn-sm" href="login.html">ادخل بكودك</a></div>
+  </div>
+</header>
+
+<main id="wallet">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">⏱ الحساب بالدقيقة</span>
+      <h1>المحفظة</h1>
+      <p class="muted">رصيد الطالب بيتخصم بالدقيقة، ورصيد المعلم بيزيد بنفس الدقيقة. سعر الدقيقة لطلبة مصر: <b id="rate">٦ ج.م</b>، ولطلبة الخليج: <b>٦٠ ريال للساعة</b> (يعني ١ ريال للدقيقة). الحساب والعداد هنا بالجنيه.</p>
+    </div>
+
+    <div class="hint" style="background:#fff6e6;border:1px solid #f3dcb4;border-radius:14px;padding:14px 16px;margin-bottom:24px;color:#8a5a06;font-size:.92rem">
+      <b>الرصيد محفوظ على السيرفر</b> وبيتحدّث لحظيًا على أي جهاز. الدفع الإلكتروني لسه مش متوصل — الشحن بيتم عن طريق المستر.
+    </div>
+
+    <div class="lesson-layout">
+      <div>
+        <div class="card">
+          <h2>محفظة الطالب</h2>
+          <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+            <div style="font-size:2.1rem;font-weight:800;color:var(--brand)" id="student-balance">—</div>
+            <div class="muted small" id="student-mins"></div>
+          </div>
+
+          <div id="session-panel"></div>
+
+          <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:16px">
+            <b class="small">شحن الرصيد</b>
+            <p class="small muted" style="margin:8px 0 0">الشحن بيتم عن طريق المستر: كلّمه على واتساب وهو بيضيف الرصيد من لوحته، والرصيد بيظهر هنا على طول.</p>
+            <div class="form-msg small" id="topup-note"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>كشف العمليات</h2>
+          <ul class="side-list" id="log"></ul>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card">
+          <h2>المستر بتاعك</h2>
+          <div class="teacher-card">
+            <div class="avatar-sm">م</div>
+            <div>
+              <b>مصطفى عكاشة</b>
+              <div class="small muted">تأسيس · ابتدائي · إعدادي · ثانوي</div>
+            </div>
+          </div>
+          <ul class="side-list" style="margin-top:16px">
+            <li><span>الحصة بتبدأ من</span><b>المستر</b></li>
+            <li><span>سعر الدقيقة (مصر)</span><b id="rate">٦ ج.م</b></li>
+            <li><span>سعر الساعة (الخليج)</span><b>٦٠ ريال</b></li>
+            <li><span>العداد</span><b>من لحظة البدء</b></li>
+          </ul>
+          <p class="small muted" style="margin-top:14px">أول ما المستر يبدأ الحصة، هتلاقي هنا زرار «انضمام للحصة» والوقت بيعد على رصيدك.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand">
+          <span class="brand-mark">م</span>
+          <span class="brand-text"><strong>مصطفى عكاشة</strong><small>منصة شرح الدروس أونلاين</small></span>
+        </div>
+        <div class="copy">© ٢٠٢٦ مصطفى عكاشة — كل الحقوق محفوظة.</div>
+      </div>
+      <div class="foot-links">
+        <a href="lessons.html">الدروس</a>
+        <a href="about.html">عن المستر</a>
+        <a href="login.html">دخول الطلبة</a>
+        <a href="contact.html">تواصل</a>
+        <a href="terms.html">الشروط</a>
+        <a href="refund.html">الاسترجاع</a>
+        <a href="privacy.html">الخصوصية</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

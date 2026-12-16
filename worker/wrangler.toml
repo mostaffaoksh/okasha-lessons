@@ -1,0 +1,19 @@
+name = "okasha-lessons"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "okasha_db"
+database_name = "okasha-db"
+database_id = "653d8aa4-e949-4026-8b6b-3e63a89f1225"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+RATE_PIASTRES = "600"
