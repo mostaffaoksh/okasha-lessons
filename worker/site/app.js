@@ -578,10 +578,18 @@ function initTeacher(){
   }
   $all('#mode-seg .seg-btn').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
 
+  let lastSessionId = null;
   async function refresh(){
     const r = await api('/teacher/overview');
     if(!r.ok){ if(r.status === 403){ loginBox.style.display='block'; app.style.display='none'; } return; }
+    const hadSession = lastSessionId;
     data = r.data;
+    if(data.session) lastSessionId = data.session.id;
+    else if(hadSession){
+      lastSessionId = null;
+      const note = $('#session-note');
+      if(note) note.textContent = 'الحصة اتقفلت — يا إما المستر قفلها، يا إما رصيد الطالب خلص.';
+    }
     syncClock(data.now);
     drawTable();
     drawLive();
@@ -646,11 +654,17 @@ function initTeacher(){
       body = { mode: 'group', lesson_id: lessonId, student_ids: ids };
     } else {
       const sid = $('#session-student').value;
-      if(!sid){ note.textContent = 'مفيش طالب مختار.'; return; }
+      if(!sid){ note.textContent = 'مفيش طالب مختار — ضيف طالب من كارت «الطلبة والأكواد» الأول.'; return; }
+      const st = (data.students || []).find(x => String(x.id) === String(sid));
+      if(st && st.minutes < 1){
+        note.innerHTML = 'رصيد <b>' + st.name + '</b> مش كفاية لدقيقة (' + st.balance_egp + ' ج.م). اضغط <b>+٣٠</b> جنبه في كارت الطلبة، وبعدين ابدأ الحصة.';
+        return;
+      }
       body = { mode: 'solo', student_id: Number(sid) };
     }
+    note.textContent = 'بجهز الحصة…';
     const r = await api('/teacher/session/start', { method:'POST', body: JSON.stringify(body) });
-    if(!r.ok){ note.textContent = r.data.error || 'مش قادر أبدأ الحصة.'; return; }
+    if(!r.ok){ note.textContent = r.data.error || 'مش قادر أبدأ الحصة — جرّب تاني.'; return; }
     refresh();
   };
 

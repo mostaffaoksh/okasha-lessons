@@ -343,24 +343,35 @@ async function api(req, env, url) {
     }
 
     if (p === '/api/teacher/session/start' && m === 'POST') {
+      const rate = Number(env.RATE_PIASTRES || 600);
       if (await activeSession(env)) return json({ error: 'في حصة شغالة بالفعل' }, 409);
       const body = await req.json().catch(() => ({}));
       const mode = body.mode === 'group' ? 'group' : 'solo';
       let ids = [];
       let lessonId = null;
       if (mode === 'solo') {
-        const st = await db.prepare('SELECT id FROM students WHERE id=? AND active=1').bind(Number(body.student_id)).first();
+        const st = await db.prepare('SELECT id, name, balance_piastres FROM students WHERE id=? AND active=1').bind(Number(body.student_id)).first();
         if (!st) return json({ error: 'اختار طالب مفعّل' }, 400);
+        if (st.balance_piastres < rate) {
+          return json({ error: 'رصيد ' + st.name + ' مش كفاية لدقيقة (' + egpStr(st.balance_piastres) + ' ج.م). اشحنه الأول من زرار +٣٠.' }, 400);
+        }
         ids = [st.id];
       } else {
         lessonId = String(body.lesson_id || '').slice(0, 60);
         if (!lessonId) return json({ error: 'اختار الدرس' }, 400);
         const wanted = (Array.isArray(body.student_ids) ? body.student_ids : []).map(Number);
+        const noCredit = [];
         for (const id of wanted) {
-          const st = await db.prepare('SELECT id FROM students WHERE id=? AND active=1').bind(id).first();
-          if (st) ids.push(st.id);
+          const st = await db.prepare('SELECT id, name, balance_piastres FROM students WHERE id=? AND active=1').bind(id).first();
+          if (!st) continue;
+          if (st.balance_piastres < rate) { noCredit.push(st.name); continue; }
+          ids.push(st.id);
         }
-        if (!ids.length) return json({ error: 'اختار طالب واحد على الأقل' }, 400);
+        if (!ids.length) {
+          return json({ error: noCredit.length
+            ? 'مفيش طالب في المجموعة عنده رصيد كفاية لدقيقة (' + noCredit.join('، ') + '). اشحن رصيدهم الأول.'
+            : 'اختار طالب واحد على الأقل' }, 400);
+        }
       }
       let room;
       if (mode === 'group') room = `okasha-lesson-${lessonId}`;
