@@ -348,6 +348,13 @@ function sessionLabel(s){
 function syncSession(){
   const s = STATE.session;
   if(!s || !s.active) return null;
+  /* حصة سايبة مفتوحة أكتر من ٤ ساعات بتتقفل لوحدها بدل ما تفضل بتخصم */
+  if(Date.now() - s.startedAt > 4 * 60 * 60 * 1000){
+    s.active = false; s.endedAt = Date.now();
+    STATE.wallet.log.unshift({ time: nowTime(), text: 'حصة قديمة اتقفلت لوحدها (أكتر من ٤ ساعات)' });
+    saveState(STATE);
+    return null;
+  }
   if(!s.mode) s.mode = 'solo';
   if(!s.chargedBy){ s.chargedBy = {}; if(s.studentId && s.charged) s.chargedBy[s.studentId] = s.charged; }
   const list = sessionStudents(s);
@@ -463,6 +470,7 @@ function initTeacher(){
   const loginBox = $('#teacher-login');
   const msg = $('#student-msg');
   var mode = STATE.teacherMode || 'solo';
+  if(STATE.session && STATE.session.active) syncSession();
 
   function show(){
     loginBox.style.display = 'none';
