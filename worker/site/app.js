@@ -43,6 +43,28 @@ function markNav(){
     const href = a.getAttribute('href') || '';
     if(href.split('#')[0] === path) a.classList.add('active');
   });
+
+  /* قائمة الموبايل */
+  const head = $('.head-inner');
+  const nav = $('.nav');
+  if(head && nav && !$('#nav-toggle')){
+    const btn = document.createElement('button');
+    btn.id = 'nav-toggle';
+    btn.className = 'nav-toggle';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'القائمة');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span></span><span></span><span></span>';
+    btn.onclick = () => {
+      const open = nav.classList.toggle('open');
+      btn.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    nav.addEventListener('click', (e) => {
+      if(e.target.tagName === 'A'){ nav.classList.remove('open'); btn.classList.remove('is-open'); btn.setAttribute('aria-expanded','false'); }
+    });
+    head.insertBefore(btn, head.firstChild);
+  }
 }
 
 /* ===== الصفحة الرئيسية ===== */
@@ -302,9 +324,15 @@ function initLogin(){
 /* ===== الاتصال بالسيرفر ===== */
 async function api(path, opts){
   const o = Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, opts || {});
-  const res = await fetch('/api' + path, o);
+  let res;
+  try {
+    res = await fetch('/api' + path, o);
+  } catch(e){
+    return { ok: false, status: 0, data: { error: 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.' } };
+  }
   let data = {};
   try { data = await res.json(); } catch(e){}
+  if(!res.ok && !data.error) data.error = 'حصلت مشكلة في السيرفر — جرّب تاني بعد شوية.';
   return { ok: res.ok, status: res.status, data: data || {} };
 }
 const CLOCK = { offset: 0 };
@@ -456,12 +484,12 @@ function initTeacher(){
     $('#students-table').innerHTML = `
       <thead><tr><th>الطالب</th><th>الكود</th><th>الرصيد</th><th>الدقايق</th><th>الحالة</th><th></th></tr></thead>
       <tbody>${sts.map(s => `<tr>
-        <td>${s.name}</td>
-        <td><code>${s.code}</code></td>
-        <td>${s.balance_egp} ج.م</td>
-        <td>${arNum(s.minutes)}</td>
-        <td>${s.active ? 'نشط' : 'موقوف'}</td>
-        <td class="row-actions">
+        <td data-label="الطالب"><b>${s.name}</b></td>
+        <td data-label="الكود"><code>${s.code}</code></td>
+        <td data-label="الرصيد">${s.balance_egp} ج.م</td>
+        <td data-label="الدقايق">${arNum(s.minutes)}</td>
+        <td data-label="الحالة">${s.active ? 'نشط' : 'موقوف'}</td>
+        <td data-label="" class="row-actions">
           <button class="mini" data-topup-student="${s.id}">+٣٠</button>
           <button class="mini" data-copy="${s.code}">نسخ</button>
           <button class="mini" data-toggle="${s.id}">${s.active ? 'إيقاف' : 'تشغيل'}</button>
@@ -521,9 +549,15 @@ function initTeacher(){
       $('#session-note').textContent = (s.mode === 'group' ? 'حصة مجموعة' : 'حصة فردية') + ' شغالة — العداد على السيرفر من لحظة البدء.';
       if(sum) sum.innerHTML = roomBox(s, total);
     } else {
-      startBtn.disabled = false; stopBtn.disabled = true;
+      const none = !(data.students && data.students.length);
+      startBtn.disabled = none; stopBtn.disabled = true;
       if(sum) sum.innerHTML = '';
-      setModeNote();
+      if(none){
+        const note = $('#session-note');
+        if(note) note.innerHTML = 'لسه مفيش طلبة. <b>ضيف طالب الأول</b> من كارت «الطلبة والأكواد» تحت، واشحن رصيده، وبعدين ابدأ الحصة.';
+      } else {
+        setModeNote();
+      }
     }
   }
 
